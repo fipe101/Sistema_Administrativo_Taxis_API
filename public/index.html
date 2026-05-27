@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gestión de Taxis - Admin</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #0b1220;
+        --panel: #111a2e;
+        --text: #e8eefc;
+        --muted: #a8b3d6;
+        --border: rgba(255, 255, 255, 0.12);
+        --accent: #7aa2ff;
+        --danger: #ff6b6b;
+        --ok: #2bd576;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        --radius: 14px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(1200px 700px at 30% 10%, #17264d 0%, var(--bg) 55%, #070b14 100%);
+        color: var(--text);
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      }
+      header {
+        max-width: 1100px;
+        margin: 28px auto 0;
+        padding: 0 18px;
+      }
+      h1 {
+        font-size: 22px;
+        margin: 0;
+        letter-spacing: 0.2px;
+      }
+      p {
+        margin: 8px 0 0;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+      main {
+        max-width: 1100px;
+        margin: 18px auto 40px;
+        padding: 0 18px;
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 16px;
+      }
+      .card {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 14px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      input,
+      select,
+      textarea,
+      button {
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: rgba(0, 0, 0, 0.22);
+        color: var(--text);
+        padding: 10px 11px;
+        outline: none;
+      }
+      textarea {
+        min-height: 130px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 12px;
+        line-height: 1.35;
+      }
+      button {
+        cursor: pointer;
+        background: linear-gradient(180deg, rgba(122, 162, 255, 0.28), rgba(122, 162, 255, 0.12));
+        border-color: rgba(122, 162, 255, 0.35);
+      }
+      button.secondary {
+        background: rgba(255, 255, 255, 0.06);
+        border-color: var(--border);
+      }
+      button.danger {
+        background: rgba(255, 107, 107, 0.16);
+        border-color: rgba(255, 107, 107, 0.35);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 10px;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      pre {
+        margin: 0;
+        padding: 12px;
+        border-radius: 12px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid var(--border);
+        overflow: auto;
+        max-height: 70vh;
+        font-size: 12px;
+        line-height: 1.35;
+      }
+      .status {
+        margin-top: 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .status.ok {
+        color: rgba(43, 213, 118, 0.95);
+      }
+      .status.err {
+        color: rgba(255, 107, 107, 0.95);
+      }
+      @media (max-width: 980px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Gestión de Taxis — Admin</h1>
+      <p>Panel básico para consumir la API (listar/crear/actualizar/eliminar) usando JSON.</p>
+    </header>
+    <main>
+      <section class="card">
+        <div class="row">
+          <div>
+            <label for="resource">Recurso</label>
+            <select id="resource"></select>
+          </div>
+          <div>
+            <label for="id">ID (para GET/PUT/DELETE)</label>
+            <input id="id" inputmode="numeric" placeholder="Ej: 1" />
+          </div>
+        </div>
+
+        <div style="margin-top: 10px">
+          <label for="json">Body JSON (para POST/PUT)</label>
+          <textarea id="json" spellcheck="false">{}</textarea>
+          <div class="hint">
+            Tip: Para crear un taxi, primero crea empresa y propietario, luego usa sus IDs en <code>id_empresa</code> y <code>id_propietario</code>.
+          </div>
+        </div>
+
+        <div class="actions" style="margin-top: 12px">
+          <button id="btnList">GET lista</button>
+          <button id="btnGet" class="secondary">GET por ID</button>
+          <button id="btnPost">POST</button>
+          <button id="btnPut" class="secondary">PUT</button>
+          <button id="btnDel" class="danger">DELETE</button>
+          <button id="btnVenc" class="secondary">/vencimientos</button>
+        </div>
+
+        <div id="status" class="status"></div>
+      </section>
+
+      <section class="card">
+        <label>Respuesta</label>
+        <pre id="out">{}</pre>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
+

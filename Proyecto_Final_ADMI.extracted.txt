@@ -1,0 +1,966 @@
+﻿ADMINISTRACION DE BASES DE DATOS
+Sistema Administrativo para GestiÃ³n de Taxis
+INGENIERIA DE SISTEMA 
+ADMINISTRACION DE BASES DE DATOS
+ESTUDIANTE 
+ANDRES FELIPE HINESTROZA
+DOCENTE
+UNIVERSIDAD DE LA AMAZONIA
+INGENIERIA DE SISTEMAS 
+2026
+1. INTRODUCCIÃ“N
+2. OBJETIVO
+Objetivos especÃ­ficos
+3. REQUISITOS DE INFORMACIÃ“N (FORMATO)
+4. METODOLOGÃA DE DISEÃ‘O
+4.a. Enumerar las entidades
+4.b. CaracterÃ­sticas y tipos de atributos
+4.c. Relaciones entre entidades
+4.d. Cardinalidades y obligatoriedad
+4.e. MER
+5. MODELO ENTIDAD RELACIÃ“N A MODELO RELACIONAL
+5.a. Pasos para la conversiÃ³n
+Modelo relacional resultante
+6. PROCESO DE NORMALIZACIÃ“N
+Tabla 6.1. NormalizaciÃ³n aplicada por cada entidad del modelo
+6.f. Integridad de datos
+6.g. DesnormalizaciÃ³n
+7. DICCIONARIO DE DATOS
+8. ÃLGEBRA RELACIONAL Y SQL
+1. INTRODUCCIÃ“N
+Este documento presenta el diseÃ±o de una base de datos para un sistema administrativo de taxis. El enfoque es interno y administrativo: taxis, propietarios, conductores, asignaciones, turnos, recaudos, gastos, mantenimientos, documentos, impuestos, seguros, cuotas, pagos, comparendos e incidencias. 
+El modelo no incluye clientes ni usuarios de inicio de sesiÃ³n, porque el objetivo es administrar la flota y sus obligaciones. El sistema debe responder preguntas como: quÃ© taxis estÃ¡n activos, quiÃ©n conduce cada taxi, quÃ© documentos estÃ¡n por vencer, quÃ© seguros se deben renovar, cuÃ¡ndo se pagan impuestos, quÃ© cuotas estÃ¡n pendientes, quÃ© mantenimientos estÃ¡n programados y cuÃ¡nto recauda cada vehÃ­culo.
+La mejora principal es separar los pagos administrativos en tres entidades: Obligacion_Taxi, Cuota_Obligacion y Pago_Obligacion. AsÃ­ se puede saber claramente quÃ© se debe pagar, cuÃ¡ndo se debe pagar y cuÃ¡ndo se pagÃ³ realmente.
+2. OBJETIVO
+DiseÃ±ar una base de datos relacional, que sea normalizada y clara, para gestionar la operaciÃ³n interna de una flota de taxis. Esto se centrarÃ¡ en el control de impuestos, seguros, documentos, mantenimientos, turnos y recaudos.
+Objetivos especÃ­ficos
+1. Identificar las entidades que son fuertes, dÃ©biles, asociativas y los subtipos que se necesitan.
+2. Definir los atributos clave, las relaciones, las cardinalidades y la obligatoriedad.
+3. DiseÃ±ar el modelo entidad-relaciÃ³n (MER) y su versiÃ³n extendida para impuestos, seguros y revisiones legales.
+4. Convertir el MER al modelo relacional.
+5. Aplicar las formas normales: 1FN, 2FN, 3FN, FNBC y 4FN.
+6. Establecer reglas de integridad de datos.
+7. Formular consultas utilizando Ã¡lgebra relacional y SQL.
+3. REQUISITOS DE INFORMACIÃ“N (FORMATO)
+CÃ³digo
+Requisito
+Datos requeridos
+Salida administrativa
+RI-01
+Registrar taxis
+Placa, nÃºmero mÃ³vil, marca, modelo, aÃ±o, color, propietario, estado
+Listado de flota
+RI-02
+Registrar propietarios
+Tipo, documento/NIT, nombre, telÃ©fono, correo, estado
+Saber a quiÃ©n pertenece cada taxi
+RI-03
+Registrar conductores
+Documento, nombres, licencia, vencimiento, telÃ©fono, estado
+Conductores habilitados o suspendidos
+RI-04
+Controlar contratos
+Conductor, tipo de contrato, fecha inicio, fecha fin, estado
+Historial contractual
+RI-05
+Asignar taxis
+Taxi, conductor, fecha inicio, fecha fin, estado
+Historial de asignaciones
+RI-06
+Controlar turnos
+AsignaciÃ³n, fechas, kilometraje inicial/final, estado
+Jornadas y kilometraje
+RI-07
+Registrar recaudos
+Turno, mÃ©todo de pago, valor bruto, descuentos, valor entregado
+Ingresos diarios
+RI-08
+Registrar entidades cobradoras
+Aseguradora, trÃ¡nsito, alcaldÃ­a, taller o proveedor
+Entidad que cobra o presta servicio
+RI-09
+Registrar obligaciones
+Taxi, tipo, entidad, referencia, vigencia, vencimiento, valor, estado
+QuÃ© debe pagar cada taxi
+RI-10
+Registrar cuotas
+ObligaciÃ³n, cuota, fecha lÃ­mite, valor, estado
+Cuando se pagan impuestos y seguros
+RI-11
+Registrar pagos
+Cuota, fecha real, valor, mÃ©todo, referencia
+QuÃ© se pagÃ³ y cuÃ¡ndo
+RI-12
+Registrar pÃ³lizas
+ObligaciÃ³n, nÃºmero de pÃ³liza, cobertura, valor asegurado
+Control de seguros y SOAT
+RI-13
+Registrar impuestos
+ObligaciÃ³n, aÃ±o fiscal, municipio, factura, base gravable
+Control tributario por taxi
+RI-14
+Registrar revisiones legales
+ObligaciÃ³n, centro, certificado, resultado
+RevisiÃ³n tÃ©cnico-mecÃ¡nica y trÃ¡mites
+RI-15
+Registrar documentos
+Taxi/conductor, tipo, nÃºmero, emisiÃ³n, vencimiento, archivo
+Documentos vigentes y vencidos
+RI-16
+Registrar mantenimientos
+Taxi, tipo, taller, fecha, km, costo, estado
+Historial tÃ©cnico
+RI-17
+Registrar gastos
+CategorÃ­a, taxi/turno, proveedor, fecha, valor
+Egresos administrativos
+RI-18
+Registrar comparendos
+Taxi, conductor, nÃºmero, fecha, valor, fecha lÃ­mite, estado
+Multas pendientes o pagadas
+RI-19
+Registrar incidencias
+Taxi, conductor, fecha, tipo, gravedad, descripciÃ³n, estado
+Seguimiento de novedades
+RI-20
+Generar alertas
+Origen, fecha, tipo, mensaje, estado
+Tablero de vencimientos
+4. METODOLOGÃA DE DISEÃ‘O
+El desarrollo de una base de datos robusta y eficiente requiere una metodologÃ­a estructurada que garantice la integridad, escalabilidad y rendimiento del sistema. Para el sistema administrativo de gestiÃ³n de taxis, se ha empleado una metodologÃ­a secuencial que abarca desde la captura de requisitos hasta la normalizaciÃ³n del modelo relacional.
+El proceso metodolÃ³gico se divide en las siguientes fases fundamentales:
+AnÃ¡lisis de Requisitos: En esta etapa inicial, se identifican las necesidades de informaciÃ³n del sistema administrativo. Se definen los datos que deben ser almacenados, como la informaciÃ³n de los vehÃ­culos (taxis), propietarios, conductores, obligaciones legales y financieras (impuestos, seguros), mantenimientos y recaudos diarios. El objetivo es comprender quÃ© preguntas debe responder el sistema, por ejemplo, quÃ© documentos estÃ¡n por vencer o cuÃ¡nto recauda cada vehÃ­culo
+DiseÃ±o Conceptual (Modelo de Entidad-RelaciÃ³n): A partir de los requisitos, se identifican las entidades principales que conformarÃ¡n el sistema. Estas entidades se pueden dar de tipo fuerte (independientes, p.ej. Taxi o Conductor), dÃ©bil (dependiente de otras, p.ej. Cuota_Obligacion), asociativa (que resuelve relaciones muchos a muchos, p.ej. Asignacion_Taxi) y catÃ¡logos (tablas de referencia, p.ej. Tipo_Obligacion). DespuÃ©s, se establecen los atributos de cada entidad, determinando sus claves primarias y especificando las relaciones y cardinalidades entre ellas.
+DiseÃ±o LÃ³gico (ConversiÃ³n al Modelo Relacional): El Modelo Entidad-RelaciÃ³n (MER) conceptual se convierte en un esquema relacional. Este esquema estÃ¡ formado por tablas, columnas, claves primarias (PK) y claves forÃ¡neas (FK). En esta fase, se aplican reglas de transformaciÃ³n especÃ­ficas. Esto garantiza que las relaciones conceptuales se representen correctamente en la estructura de la base de datos.
+NormalizaciÃ³n: Al final, el modelo relacional resultante pasa por un proceso de normalizaciÃ³n riguroso. Este proceso aplica una serie de reglas (Formas Normales). Su objetivo es eliminar la redundancia de datos, evitar problemas al agregar, actualizar o borrar informaciÃ³n, y asegurar que las dependencias entre los atributos sean lÃ³gicas y eficientes.
+TransiciÃ³n del modelo entidad-relaciÃ³n (MER) al modelo relacional
+La transiciÃ³n del diseÃ±o conceptual al diseÃ±o lÃ³gico implica la aplicaciÃ³n de un conjunto estÃ¡ndar de reglas de transformaciÃ³n. La siguiente es una descripciÃ³n paso a paso de cÃ³mo el MER se ha transformado de un sistema de taxi a un modelo de ratio final. Se aplicaron reglas de conversiÃ³n.
+4.a. Enumerar las entidades
+Entidad
+Tipo
+JustificaciÃ³n
+Empresa_Administradora
+Fuerte
+Empresa o cooperativa que administra la flota.
+Propietario
+Fuerte
+DueÃ±o de uno o varios taxis.
+Taxi
+Fuerte
+VehÃ­culo principal administrado.
+Conductor
+Fuerte
+Persona habilitada para conducir.
+Contrato_Conductor
+DÃ©bil
+Depende de Conductor.
+Asignacion_Taxi
+Asociativa
+Une Taxi y Conductor en un periodo.
+Turno_Operativo
+DÃ©bil
+Depende de Asignacion_Taxi.
+Recaudo_Diario
+DÃ©bil
+Depende del turno.
+Metodo_Pago
+CatÃ¡logo
+Efectivo, transferencia, tarjeta, etc.
+Entidad_Cobradora
+Fuerte
+Aseguradora, trÃ¡nsito, taller o proveedor.
+Tipo_Obligacion
+CatÃ¡logo
+SOAT, impuesto, pÃ³liza, revisiÃ³n, tarjeta de operaciÃ³n.
+Obligacion_Taxi
+Fuerte con subtipos
+Registro central de impuestos, seguros y trÃ¡mites.
+Poliza_Seguro
+Subtipo
+Detalle cuando la obligaciÃ³n es seguro.
+Impuesto_Taxi
+Subtipo
+Detalle cuando la obligaciÃ³n es impuesto.
+Revision_Legal
+Subtipo
+Detalle cuando la obligaciÃ³n es revisiÃ³n o trÃ¡mite legal.
+Cuota_Obligacion
+DÃ©bil
+Define fechas y valores de pago.
+Pago_Obligacion
+DÃ©bil
+Registra pagos reales.
+Tipo_Documento
+CatÃ¡logo
+Clasifica documentos.
+Documento_Taxi
+DÃ©bil
+Documento asociado a un taxi.
+Documento_Conductor
+DÃ©bil
+Documento asociado a un conductor.
+Tipo_Mantenimiento
+CatÃ¡logo
+Clasifica mantenimientos.
+Mantenimiento
+DÃ©bil
+Registro tÃ©cnico del taxi.
+Detalle_Mantenimiento
+DÃ©bil
+Repuestos o servicios del mantenimiento.
+Categoria_Gasto
+CatÃ¡logo
+Clasifica egresos.
+Gasto_Operativo
+DÃ©bil
+Gasto asociado a taxi, turno o proveedor.
+Comparendo
+DÃ©bil
+Multa asociada a taxi y/o conductor.
+Incidencia_Operativa
+DÃ©bil
+Novedad administrativa u operativa.
+Alerta_Vencimiento
+DÃ©bil
+Recordatorio de pagos, documentos o mantenimiento.
+4.b. CaracterÃ­sticas y tipos de atributos
+Entidad
+Atributos
+Tipo de atributo
+Taxi
+placa, numero_movil, marca, modelo, aÃ±o, color, estado
+Simples; placa y numero_movil son Ãºnicos
+Taxi
+vigencia_operativa
+Derivado; se calcula desde documentos y obligaciones vigentes
+Conductor
+nombres + apellidos
+Compuesto como nombre completo
+Conductor
+telÃ©fonos
+Multivaluado si se permite mÃ¡s de un telÃ©fono
+Asignacion_Taxi
+fecha_inicio + fecha_fin
+Compuesto como periodo de asignaciÃ³n
+Turno_Operativo
+km_inicial, km_final
+Simples; km_recorrido es derivado
+Recaudo_Diario
+valor_bruto, descuentos, valor_entregado
+Simples; diferencia es derivada
+Obligacion_Taxi
+fecha_inicio_vigencia + fecha_fin_vigencia
+Compuesto como vigencia
+Obligacion_Taxi
+fecha_vencimiento, valor_total, estado
+Simples; estado_vencimiento puede derivarse
+Cuota_Obligacion
+fecha_limite_pago, valor_cuota, estado
+Simples; indica cuÃ¡ndo se paga
+Pago_Obligacion
+fecha_pago, valor_pagado, referencia
+Simples; indica cuÃ¡ndo se pagÃ³
+Documento_Taxi
+archivo_url
+Simple; referencia el archivo digital
+Mantenimiento
+costo_total
+Derivado desde Detalle_Mantenimiento
+Alerta_Vencimiento
+mensaje
+Derivado desde el origen de la alerta
+4.c. Relaciones entre entidades
+RelaciÃ³n
+Tipo
+ExplicaciÃ³n
+Empresa_Administradora - Taxi
+1: N
+Una empresa administradora controla muchos taxis.
+Propietario - Taxi
+1: N
+Un propietario puede tener varios taxis; cada taxi pertenece a un solo propietario.
+Taxi - Asignacion_Taxi - Conductor
+N:M resuelta
+Un taxi puede ser manejado por varios conductores en fechas distintas.
+Conductor - Contrato_Conductor
+1: N
+Un conductor puede tener varios contratos.
+Asignacion_Taxi - Turno_Operativo
+1: N
+Una asignaciÃ³n genera turnos.
+Turno_Operativo - Recaudo_Diario
+1:0...1
+Un turno puede estar pendiente de liquidaciÃ³n.
+Taxi - Obligacion_Taxi
+1: N
+Un taxi tiene impuestos, seguros y trÃ¡mites.
+Obligacion_Taxi - Cuota_Obligacion
+1: N
+Una obligaciÃ³n tiene una o varias cuotas.
+Cuota_Obligacion - Pago_Obligacion
+1: N
+Una cuota puede tener pagos parciales o totales.
+Obligacion_Taxi - Poliza_Seguro
+1:0...1
+Subtipo si la obligaciÃ³n es seguro.
+Obligacion_Taxi - Impuesto_Taxi
+1:0...1
+Subtipo si la obligaciÃ³n es impuesto.
+Taxi - Documento_Taxi
+1: N
+Un taxi tiene varios documentos.
+Conductor - Documento_Conductor
+1: N
+Un conductor tiene varios documentos.
+Taxi - Mantenimiento
+1: N
+Un taxi tiene mantenimientos.
+Mantenimiento - Detalle_Mantenimiento
+1: N
+Un mantenimiento tiene detalles.
+Taxi/Conductor - Comparendo
+1: N opcional
+La multa puede asociarse a taxi y/o conductor.
+ObligaciÃ³n/Documento/Mantenimiento - Alerta
+1: N
+Un vencimiento puede generar alertas.
+4.d. Cardinalidades y obligatoriedad
+Entidad A
+Entidad B
+Cardinalidad
+ParticipaciÃ³n
+Empresa_Administradora
+Taxi
+1: N
+Cada taxi debe estar asociado a una empresa administradora.
+Propietario
+Taxi
+1: N
+Un propietario puede tener 0...N taxis; cada taxi debe tener un propietario.
+Taxi
+Asignacion_Taxi
+1: N
+La asignaciÃ³n requiere taxi.
+Conductor
+Asignacion_Taxi
+1: N
+La asignaciÃ³n requiere conductor.
+Asignacion_Taxi
+Turno_Operativo
+1: N
+El turno requiere asignaciÃ³n.
+Turno_Operativo
+Recaudo_Diario
+1:0...1
+El recaudo puede registrarse al cierre.
+Taxi
+Obligacion_Taxi
+1: N
+La obligaciÃ³n requiere taxi.
+Obligacion_Taxi
+Cuota_Obligacion
+1: N
+Toda obligaciÃ³n debe tener al menos una cuota.
+Cuota_Obligacion
+Pago_Obligacion
+1:0...N
+Una cuota puede estar pendiente o tener pagos parciales.
+Obligacion_Taxi
+Poliza_Seguro
+1:0...1
+Solo si es obligaciÃ³n de seguro.
+Obligacion_Taxi
+Impuesto_Taxi
+1:0...1
+Solo si es obligaciÃ³n de impuesto.
+Taxi
+Mantenimiento
+1:0...N
+El mantenimiento requiere taxi.
+Mantenimiento
+Detalle_Mantenimiento
+1: N
+Debe tener al menos un detalle.
+4.e. MER
+El MER se presenta en dos vistas para que sea mÃ¡s fÃ¡cil de leer. La segunda vista es el MER extendido, ya que Obligacion_Taxi se enfoca en Poliza_Seguro, Impuesto_Taxi y Revision_Legal.
+5. MODELO ENTIDAD RELACIÃ“N A MODELO RELACIONAL
+5.a. Pasos para la conversiÃ³n
+Las entidades fuertes se convierten en tablas con clave primaria propia.
+Las entidades dÃ©biles se convierten en tablas con clave primaria y clave forÃ¡nea hacia la entidad de la que dependen.
+Las relaciones 1: N se implementan colocando la clave primaria del lado 1 como clave forÃ¡nea en el lado N.
+Las relaciones N:M se convierten en tablas asociativas. Ejemplo: Asignacion_Taxi.
+Los subtipos del MER extendido se convierten en tablas 1:1 con la misma clave del supertipo. Ejemplo: Poliza_Seguro(id_obligacion).
+Los atributos compuestos se separan si se consultan individualmente.
+Los atributos derivados no se almacenan como dato base.
+Los atributos multivaluados se convierten en tablas adicionales si el alcance lo exige.
+Modelo relacional resultante
+Tabla
+PK
+FK principales
+Atributos principales
+EMPRESA_ADMINISTRADORA
+id_empresa
+-
+nombre, nit, telÃ©fono, direcciÃ³n, estado
+PROPIETARIO
+id_propietario
+-
+tipo, documento, nombre, telÃ©fono, correo
+TAXI
+id_taxi
+id_empresa, id_propietario
+placa, numero_movil, marca, modelo, aÃ±o, color, estado
+CONDUCTOR
+id_conductor
+-
+documento, nombres, apellidos, licencia, vencimiento
+CONTRATO_CONDUCTOR
+id_contrato
+id_conductor
+tipo_contrato, fechas, estado
+ASIGNACION_TAXI
+id_asignacion
+id_taxi, id_conductor
+fecha_inicio, fecha_fin, estado
+TURNO_OPERATIVO
+id_turno
+id_asignacion
+fechas, km_inicial, km_final, estado
+METODO_PAGO
+id_metodo_pago
+-
+nombre, descripciÃ³n, estado
+RECAUDO_DIARIO
+id_recaudo
+id_turno, id_metodo_pago
+fecha, valor_bruto, descuentos, entregado
+ENTIDAD_COBRADORA
+id_entidad
+-
+tipo_entidad, nombre, nit, contacto
+TIPO_OBLIGACION
+id_tipo_obligacion
+-
+nombre, periodicidad, estado
+OBLIGACION_TAXI
+id_obligacion
+id_taxi, id_tipo_obligacion, id_entidad
+concepto, referencia, vigencia, vencimiento, valor, estado
+POLIZA_SEGURO
+id_obligacion
+id_obligacion
+numero_poliza, cobertura, valor_asegurado
+IMPUESTO_TAXI
+id_obligacion
+id_obligacion
+vigencia_anio, municipio, base_gravable
+REVISION_LEGAL
+id_obligacion
+id_obligacion
+centro_revision, certificado, resultado
+CUOTA_OBLIGACION
+id_cuota
+id_obligacion
+numero_cuota, fecha_limite_pago, valor, estado
+PAGO_OBLIGACION
+id_pago_obligacion
+id_cuota, id_metodo_pago
+fecha_pago, valor_pagado, referencia
+TIPO_DOCUMENTO
+id_tipo_documento
+-
+nombre, aplica_a, estado
+DOCUMENTO_TAXI
+id_documento_taxi
+id_taxi, id_tipo_documento, id_obligacion
+nÃºmero, emisiÃ³n, vencimiento, archivo
+DOCUMENTO_CONDUCTOR
+id_documento_conductor
+id_conductor, id_tipo_documento
+nÃºmero, emisiÃ³n, vencimiento, archivo
+TIPO_MANTENIMIENTO
+id_tipo_mantenimiento
+-
+nombre, descripciÃ³n
+MANTENIMIENTO
+id_mantenimiento
+id_taxi, id_tipo_mantenimiento, id_entidad
+fechas, km, costo, estado
+DETALLE_MANTENIMIENTO
+id_detalle_mantenimiento
+id_mantenimiento
+descripciÃ³n, cantidad, valor_unitario
+CATEGORIA_GASTO
+id_categoria_gasto
+-
+nombre, descripciÃ³n
+GASTO_OPERATIVO
+id_gasto
+id_categoria_gasto, id_taxi, id_turno, id_entidad
+fecha, valor, descripciÃ³n
+INCIDENCIA_OPERATIVA
+id_incidencia
+id_taxi, id_conductor
+fecha, tipo, gravedad, estado
+COMPARENDO
+id_comparendo
+id_taxi, id_conductor
+nÃºmero, fecha, valor, fecha lÃ­mite, estado
+ALERTA_VENCIMIENTO
+id_alerta
+id_obligacion, id_documento_taxi, id_documento_conductor, id_mantenimiento
+fecha, tipo, mensaje, estado
+6. PROCESO DE NORMALIZACIÃ“N
+6.a. 1FN
+Una tabla se considera que estÃ¡ en 1FN cuando cada campo contiene un Ãºnico valor. En este tipo de diseÃ±o, no se almacenan listas de documentos, cuotas o pagos dentro de Taxi. Los documentos se guardan en Documento_Taxi, las cuotas en Cuota_Obligacion y los pagos en Pago_Obligacion.
+6.b. 2FN
+Una tabla se considera que estÃ¡ en 2FN cuando ya cumple con 1FN y todos los campos que no son clave dependen completamente de la clave. En el caso de Asignacion_Taxi, los campos fecha_inicio, fecha_fin y estado dependen de la relaciÃ³n entre el taxi y el conductor, no solo del taxi por sÃ­ solo ni del conductor por separado.
+6.c. 3FN
+Una tabla se considera que estÃ¡ en 3FN cuando no existen dependencias transitivas. Por eso, el nombre del tipo de obligaciÃ³n se almacena en Tipo_Obligacion y no en Obligacion_Taxi; ademÃ¡s, el nombre de la aseguradora o entidad se guarda en Entidad_Cobradora, evitando asÃ­ su repeticiÃ³n en cada obligaciÃ³n
+6.d. FNBC
+Una tabla se considera en FNBC cuando todos los determinantes son claves candidatas. En este modelo, los campos placa, numero_movil, documento, licencia, numero_poliza y numero_comparendo deben tener restricciones de unicidad, ya que son los que identifican los registros de manera Ãºnica.
+6.e. 4FN
+Una tabla se considera que estÃ¡ en 4FN cuando no combina dependencias multivaluadas que son independientes entre sÃ­. Por ejemplo, un taxi puede tener mÃºltiples documentos y diversas obligaciones; por eso, no se agrupan en una sola tabla. En su lugar, se crean tablas separadas como Documento_Taxi, Obligacion_Taxi, Cuota_Obligacion y Pago_Obligacion.
+Tabla 6.1. NormalizaciÃ³n aplicada por cada entidad del modelo
+Tabla / entidad
+1FN y 2FN
+3FN y FNBC
+4FN y observaciÃ³n
+EMPRESA_ADMINISTRADORA
+1FN: datos atÃ³micos de empresa. 2FN: nombre, NIT, telÃ©fono, direcciÃ³n y estado dependen de id_empresa.
+3FN/FNBC: el NIT puede ser Ãºnico; no se repiten datos de taxis ni propietarios.
+4FN: la relaciÃ³n con taxis se maneja por FK en TAXI, no como lista interna.
+PROPIETARIO
+1FN: documento, nombre, telÃ©fono y correo se guardan en campos simples. 2FN: dependen de id_propietario.
+3FN/FNBC: documento o NIT identifica al propietario y debe ser Ãºnico.
+4FN: un propietario puede tener varios taxis; no se guarda una lista dentro de PROPIETARIO, se usa TAXI.id_propietario.
+TAXI
+1FN: placa, mÃ³vil, marca, modelo, aÃ±o, color y estado son atÃ³micos. 2FN: dependen de id_taxi.
+3FN/FNBC: no duplica datos del propietario ni de la empresa; placa y numero_movil son claves candidatas.
+4FN: documentos, obligaciones, asignaciones y mantenimientos se separan en tablas propias.
+CONDUCTOR
+1FN: documento, nombres, apellidos, licencia y vencimiento son atÃ³micos. 2FN: dependen de id_conductor.
+3FN/FNBC: documento y licencia son Ãºnicos; contratos y documentos no se repiten aquÃ­.
+4FN: documentos y contratos se separan para evitar grupos repetidos.
+CONTRATO_CONDUCTOR
+1FN: un contrato por fila. 2FN: tipo, fechas y estado dependen de id_contrato.
+3FN/FNBC: no repite datos personales del conductor, solo usa id_conductor.
+4FN: permite historial de contratos sin mezclar varias vigencias en una celda.
+ASIGNACION_TAXI
+1FN: una asignaciÃ³n taxi-conductor-periodo por fila. 2FN: fechas y estado dependen de id_asignacion.
+3FN/FNBC: no repite placa ni nombre del conductor; usa FK a TAXI y CONDUCTOR.
+4FN: resuelve la relaciÃ³n N:M entre taxis y conductores.
+TURNO_OPERATIVO
+1FN: un turno por fila. 2FN: fechas, km_inicial, km_final y estado dependen de id_turno.
+3FN/FNBC: no repite datos del taxi ni conductor; llega por la asignaciÃ³n.
+4FN: recaudos se separan para no guardar varios pagos o valores en el turno.
+METODO_PAGO
+1FN: un mÃ©todo por fila. 2FN: nombre, descripciÃ³n y estado dependen de id_metodo_pago.
+3FN/FNBC: catÃ¡logo independiente; el nombre del mÃ©todo no se repite en pagos o recaudos.
+4FN: sin multivalores; cada mÃ©todo se referencia desde otras tablas.
+RECAUDO_DIARIO
+1FN: valores monetarios en campos simples. 2FN: bruto, descuentos y entregado dependen de id_recaudo.
+3FN/FNBC: mÃ©todo de pago por FK; la diferencia puede ser derivada.
+4FN: un recaudo se asocia al turno sin mezclar otros gastos o pagos de obligaciones.
+ENTIDAD_COBRADORA
+1FN: entidad, NIT, contacto y tipo son atÃ³micos. 2FN: dependen de id_entidad.
+3FN/FNBC: NIT puede ser clave candidata; evita repetir proveedores o aseguradoras.
+4FN: se referencia desde obligaciones, gastos y mantenimientos.
+TIPO_OBLIGACION
+1FN: un tipo por fila. 2FN: nombre, periodicidad y estado dependen de id_tipo_obligacion.
+3FN/FNBC: catÃ¡logo separado para no repetir SOAT, impuesto o revisiÃ³n en cada obligaciÃ³n.
+4FN: sin listas internas; cada obligaciÃ³n referencia un tipo.
+OBLIGACION_TAXI
+1FN: una obligaciÃ³n por fila con vigencia, vencimiento, valor y estado. 2FN: dependen de id_obligacion.
+3FN/FNBC: taxi, tipo y entidad se referencian; no se repiten nombres de catÃ¡logos.
+4FN: cuotas, pagos y subtipos se separan para evitar grupos repetidos.
+POLIZA_SEGURO
+1FN: detalle de pÃ³liza en campos simples. 2FN: nÃºmero, cobertura y valor dependen de id_obligacion.
+3FN/FNBC: numero_poliza puede ser Ãºnico; se aplica solo a obligaciones de seguro.
+4FN: subtipo 1:1 que evita columnas vacÃ­as en obligaciones que no son seguros.
+IMPUESTO_TAXI
+1FN: aÃ±o fiscal, municipio, factura y base gravable son atÃ³micos. 2FN: dependen de id_obligacion.
+3FN/FNBC: separa datos fiscales del resto de obligaciones.
+4FN: subtipo 1:1 para no mezclar impuestos con pÃ³lizas o revisiones.
+REVISION_LEGAL
+1FN: centro, certificado y resultado son atÃ³micos. 2FN: dependen de id_obligacion.
+3FN/FNBC: separa datos de revisiÃ³n legal de otras obligaciones.
+4FN: subtipo 1:1; evita columnas no aplicables en OBLIGACION_TAXI.
+CUOTA_OBLIGACION
+1FN: una cuota por fila. 2FN: nÃºmero, fecha lÃ­mite, valor y estado dependen de id_cuota.
+3FN/FNBC: posible clave Ãºnica (id_obligacion, numero_cuota).
+4FN: pagos reales se separan en PAGO_OBLIGACION para permitir pagos parciales.
+PAGO_OBLIGACION
+1FN: un pago por fila. 2FN: fecha, valor, mÃ©todo y referencia dependen de id_pago_obligacion.
+3FN/FNBC: mÃ©todo por FK; no repite datos de la cuota ni de la obligaciÃ³n.
+4FN: permite 0..N pagos por cuota sin listas internas.
+TIPO_DOCUMENTO
+1FN: un tipo documental por fila. 2FN: nombre, aplica_a y estado dependen de id_tipo_documento.
+3FN/FNBC: catÃ¡logo separado de documentos de taxi y conductor.
+4FN: cada documento referencia su tipo, sin multivalores.
+DOCUMENTO_TAXI
+1FN: un documento de taxi por fila. 2FN: nÃºmero, emisiÃ³n, vencimiento y archivo dependen de id_documento_taxi.
+3FN/FNBC: no repite placa ni tipo documental; usa FK.
+4FN: separa los muchos documentos del taxi de sus obligaciones y mantenimientos.
+DOCUMENTO_CONDUCTOR
+1FN: un documento de conductor por fila. 2FN: datos documentales dependen de id_documento_conductor.
+3FN/FNBC: no repite datos del conductor ni del tipo documental.
+4FN: permite varios documentos por conductor sin listas internas.
+TIPO_MANTENIMIENTO
+1FN: un tipo por fila. 2FN: nombre y descripciÃ³n dependen de id_tipo_mantenimiento.
+3FN/FNBC: catÃ¡logo separado para no repetir clasificaciones.
+4FN: cada mantenimiento referencia un solo tipo.
+MANTENIMIENTO
+1FN: una orden por fila. 2FN: fecha, km, costo y estado dependen de id_mantenimiento.
+3FN/FNBC: taxi, tipo y entidad se referencian con FK.
+4FN: detalles se separan para registrar varios repuestos o servicios.
+DETALLE_MANTENIMIENTO
+1FN: un repuesto o servicio por fila. 2FN: descripciÃ³n, cantidad y valor dependen de id_detalle_mantenimiento.
+3FN/FNBC: no repite cabecera del mantenimiento; usa id_mantenimiento.
+4FN: permite 1:N detalles por mantenimiento.
+CATEGORIA_GASTO
+1FN: una categorÃ­a por fila. 2FN: nombre y descripciÃ³n dependen de id_categoria_gasto.
+3FN/FNBC: catÃ¡logo independiente para no repetir categorÃ­as.
+4FN: cada gasto referencia una categorÃ­a.
+GASTO_OPERATIVO
+1FN: un gasto por fila. 2FN: fecha, valor y descripciÃ³n dependen de id_gasto.
+3FN/FNBC: categorÃ­a, taxi, turno y entidad se referencian; no se duplican.
+4FN: no mezcla varios gastos en una misma fila de taxi o turno.
+INCIDENCIA_OPERATIVA
+1FN: una incidencia por fila. 2FN: fecha, tipo, gravedad, descripciÃ³n y estado dependen de id_incidencia.
+3FN/FNBC: taxi y conductor se referencian solo cuando aplican.
+4FN: evita guardar listas de novedades dentro de TAXI o CONDUCTOR.
+COMPARENDO
+1FN: un comparendo por fila. 2FN: nÃºmero, fecha, valor, fecha lÃ­mite y estado dependen de id_comparendo.
+3FN/FNBC: numero_comparendo debe ser Ãºnico.
+4FN: multas se separan de taxi y conductor para conservar historial.
+ALERTA_VENCIMIENTO
+1FN: una alerta por fila. 2FN: fecha, tipo, mensaje y estado dependen de id_alerta.
+3FN/FNBC: origen por FK; el mensaje puede derivarse del vencimiento.
+4FN: evita listas de alertas en obligaciÃ³n, documento o mantenimiento.
+La conclusiÃ³n sobre la normalizaciÃ³n es que el diseÃ±o evita listas internas, la duplicaciÃ³n de datos y las dependencias transitivas. La relaciÃ³n 1: N entre PROPIETARIO y TAXI se ha implementado de manera adecuada con el id_propietario en TAXI, lo que permite que un propietario tenga varios taxis sin necesidad de repetir su informaciÃ³n.
+6.f. Integridad de datos
+Tipo
+Regla aplicada
+Entidad
+Toda tabla tiene PK no nula.
+Referencial
+Toda FK apunta a un registro existente.
+Dominio
+Estados controlados: pendiente, pagada, vencida, anulada.
+Unicidad
+Placa, documento, licencia, pÃ³liza y comparendo no se repiten.
+Temporal
+fecha_fin no puede ser menor que fecha_inicio.
+Financiera
+Valores de cuotas, pagos y gastos no pueden ser negativos.
+Operativa
+Un taxi no debe tener dos asignaciones activas simultÃ¡neas.
+Documental
+Documentos vencidos deben generar alerta.
+Ejemplos SQL:
+ALTERTABLE taxi ADDCONSTRAINT uq_taxi_placa UNIQUE (placa);ALTERTABLE conductor ADDCONSTRAINT uq_conductor_documento UNIQUE (documento);ALTERTABLE cuota_obligacion ADDCONSTRAINT ck_cuota_valor CHECK (valor_cuota >=0);ALTERTABLE pago_obligacion ADDCONSTRAINT ck_pago_valor CHECK (valor_pagado >0);ALTERTABLE turno_operativo ADDCONSTRAINT ck_turno_km CHECK (km_final ISNULLOR km_final >= km_inicial);
+6.g. DesnormalizaciÃ³n
+El modelo base no requiere desnormalizaciÃ³n. Para mejorar reportes pueden crearse vistas:
+Vista o resumen
+Motivo
+Control
+Vista_Vencimientos_Taxi
+Consultar pagos, documentos y mantenimientos prÃ³ximos a vencer
+No duplica datos si es vista
+Resumen_Financiero_Taxi_Mes
+Acelerar reportes de recaudos, gastos y pagos
+Refrescar al cierre mensual
+saldo_pendiente calculado
+Mostrar deuda por obligaciÃ³n
+Preferible calcularlo desde cuotas y pagos
+7. DICCIONARIO DE DATOS
+7.1 Flota y personas
+Tabla
+Campo
+Tipo
+Clave
+DescripciÃ³n
+EMPRESA_ADMINISTRADORA
+id_empresa
+INT
+PK
+Identificador
+EMPRESA_ADMINISTRADORA
+nombre
+VARCHAR (120)
+-
+Nombre de empresa
+TAXI
+id_empresa
+INT
+FK
+Empresa administradora relacionada
+TAXI
+id_propietario
+INT
+FK
+Propietario relacionado; permite relaciÃ³n 1: N propietario-taxi
+PROPIETARIO
+id_propietario
+INT
+PK
+Identificador de propietario
+PROPIETARIO
+documento
+VARCHAR (30)
+UNIQUE
+Documento o NIT
+TAXI
+id_taxi
+INT
+PK
+Identificador del taxi
+TAXI
+placa
+VARCHAR (10)
+UNIQUE
+Placa del vehÃ­culo
+TAXI
+numero_movil
+VARCHAR (20)
+UNIQUE
+NÃºmero interno
+TAXI
+estado
+VARCHAR (20)
+-
+Disponible, asignado, mantenimiento, inactivo
+CONDUCTOR
+id_conductor
+INT
+PK
+Identificador del conductor
+CONDUCTOR
+documento
+VARCHAR (30)
+UNIQUE
+Documento de identidad
+CONDUCTOR
+licencia
+VARCHAR (40)
+UNIQUE
+NÃºmero de licencia
+CONDUCTOR
+fecha_vencimiento_licencia
+DATE
+-
+Vencimiento de licencia
+7.2 OperaciÃ³n, obligaciones y pagos
+Tabla
+Campo
+Tipo
+Clave
+DescripciÃ³n
+ASIGNACION_TAXI
+id_asignacion
+INT
+PK
+Identificador
+ASIGNACION_TAXI
+id_taxi
+INT
+FK
+Taxi asignado
+ASIGNACION_TAXI
+id_conductor
+INT
+FK
+Conductor asignado
+TURNO_OPERATIVO
+id_turno
+INT
+PK
+Identificador del turno
+TURNO_OPERATIVO
+id_asignacion
+INT
+FK
+AsignaciÃ³n origen
+RECAUDO_DIARIO
+id_recaudo
+INT
+PK
+Identificador de recaudo
+RECAUDO_DIARIO
+valor_entregado
+NUMERIC (12,2)
+-
+Valor recibido
+OBLIGACION_TAXI
+id_obligacion
+INT
+PK
+Identificador de obligaciÃ³n
+OBLIGACION_TAXI
+id_taxi
+INT
+FK
+Taxi obligado
+OBLIGACION_TAXI
+fecha_vencimiento
+DATE
+-
+Vencimiento general
+OBLIGACION_TAXI
+valor_total
+NUMERIC (12,2)
+-
+Valor total
+CUOTA_OBLIGACION
+id_cuota
+INT
+PK
+Identificador de cuota
+CUOTA_OBLIGACION
+fecha_limite_pago
+DATE
+-
+Fecha para pagar
+CUOTA_OBLIGACION
+valor_cuota
+NUMERIC (12,2)
+-
+Valor de cuota
+PAGO_OBLIGACION
+id_pago_obligacion
+INT
+PK
+Identificador de pago
+PAGO_OBLIGACION
+fecha_pago
+DATE
+-
+Fecha real de pago
+PAGO_OBLIGACION
+valor_pagado
+NUMERIC (12,2)
+-
+Valor pagado
+7.3 Documentos, mantenimiento y alertas
+Tabla
+Campo
+Tipo
+Clave
+DescripciÃ³n
+DOCUMENTO_TAXI
+id_documento_taxi
+INT
+PK
+Documento del taxi
+DOCUMENTO_TAXI
+fecha_vencimiento
+DATE
+-
+Vencimiento documental
+DOCUMENTO_CONDUCTOR
+id_documento_conductor
+INT
+PK
+Documento del conductor
+MANTENIMIENTO
+id_mantenimiento
+INT
+PK
+Orden de mantenimiento
+MANTENIMIENTO
+fecha_programada
+DATE
+-
+Fecha planeada
+DETALLE_MANTENIMIENTO
+id_detalle_mantenimiento
+INT
+PK
+Detalle del mantenimiento
+GASTO_OPERATIVO
+id_gasto
+INT
+PK
+Gasto registrado
+COMPARENDO
+id_comparendo
+INT
+PK
+Multa registrada
+COMPARENDO
+numero_comparendo
+VARCHAR (80)
+UNIQUE
+NÃºmero oficial
+INCIDENCIA_OPERATIVA
+id_incidencia
+INT
+PK
+Novedad operativa
+ALERTA_VENCIMIENTO
+id_alerta
+INT
+PK
+Alerta generada
+ALERTA_VENCIMIENTO
+fecha_alerta
+DATE
+-
+Fecha de aviso
+ALERTA_VENCIMIENTO
+mensaje
+VARCHAR (250)
+-
+Mensaje administrativo
+8. ÃLGEBRA RELACIONAL Y SQL
+Consulta 1: Taxis activos con empresa y propietario
+Ï€ placa, numero_movil, Empresa.nombre AS empresa_nombre, Propietario.nombre AS propietario_nombre (
+    Ïƒ estado='activo' (TAXI)
+    â¨ TAXI.id_empresa = EMPRESA_ADMINISTRADORA.id_empresa EMPRESA_ADMINISTRADORA
+    â¨ TAXI.id_propietario = PROPIETARIO.id_propietario PROPIETARIO
+)
+ExplicaciÃ³n: Se seleccionan los taxis con estado 'activo', luego se realizan dos joins: uno con la tabla de empresa para obtener su nombre y otro con propietario. Finalmente se proyectan solo los atributos de interÃ©s: placa, mÃ³vil, nombre de empresa y nombre de propietario.
+Consulta 2: Total recaudado por conductor en enero 2026
+Î³ Conductor.nombres, Conductor.apellidos, SUM (Recaudo.valor_entregado) AS total_recaudado (
+    (CONDUCTOR â¨ ASIGNACION_TAXI â¨ TURNO_OPERATIVO â¨ RECAUDO_DIARIO)
+    Ïƒ RECAUDO_DIARIO.fecha BETWEEN '2026-01-01' AND '2026-01-31'
+)
+ExplicaciÃ³n: Se concatenan las tablas CONDUCTOR, ASIGNACION_TAXI, TURNO_OPERATIVO y RECAUDO_DIARIO mediante joins naturales (por las FK). Luego se filtra por fechas de enero 2026. Finalmente se agrupa por conductor y se suma el valor entregado.
+Consulta 3: Conductores con comparendos Y alertas de vencimiento (intersecciÃ³n)
+Ï€ documento, nombres, apellidos (CONDUCTOR â¨ COMPARENDO)
+âˆ©
+Ï€ documento, nombres, apellidos (CONDUCTOR â¨ ALERTA_VENCIMIENTO)
+ExplicaciÃ³n: El primer conjunto obtiene los conductores que tienen al menos un comparendo (join con COMPARENDO). El segundo conjunto obtiene conductores que tienen al menos una alerta de vencimiento. La intersecciÃ³n devuelve los conductores que estÃ¡n en ambos conjuntos.
+Consulta 4: Taxis sin mantenimiento en el Ãºltimo aÃ±o
+text
+Ï€ id_taxi, placa (TAXI)
+-
+Ï€ id_taxi, placa (TAXI â¨ (Ïƒ fecha_programada >= '2025-01-01' (MANTENIMIENTO)))
+SQL:
+SELECTt. placa, t. numero_movil, tipo. nombreAS tipo_obligacion,c.numero_cuota, c.fecha_limite_pago, c.valor_cuotaFROM cuota_obligacion cJOINobligacion_taxioONc.id_obligacion= o.id_obligacionJOIN taxi t ON o.id_taxi = t.id_taxiJOIN tipo_obligacion tipo ON o.id_tipo_obligacion = tipo.id_tipo_obligacionWHERE c.estado ='Pendiente'AND c.fecha_limite_pago <=CURRENT_DATE+INTERVAL'30 days'ORDERBY c.fecha_limite_pago;
+AquÃ­ tienes una explicaciÃ³n mÃ¡s clara: la selecciÃ³n (sigma) se encarga de filtrar solo las cuotas que estÃ¡n en estado Pendiente y cuya fecha lÃ­mite de pago se encuentra dentro de los prÃ³ximos 30 dÃ­as. DespuÃ©s, se realizan uniones entre las tablas TAXI, OBLIGACION_TAXI, TIPO_OBLIGACION y CUOTA_OBLIGACION para conectar el vehÃ­culo, el concepto administrativo y la cuota. Al final, la proyecciÃ³n (pi) se queda solo con los campos que realmente necesitamos para el reporte: placa, nÃºmero mÃ³vil, tipo de obligaciÃ³n, nÃºmero de cuota, fecha lÃ­mite y valor. En cuanto a su uso administrativo, esto permite crear un tablero que muestre los vencimientos prÃ³ximos, ayudando a priorizar los pagos de SOAT, impuestos, pÃ³lizas o revisiones antes de que se venza el plazo.
+Consulta 2. Taxis sin SOAT vigente
+Ãlgebra relacional:
+A = Ï€ id_taxi (TAXI)B = Ï€ id_taxi (Ïƒ nombre='SOAT' AND estado='Pagada' AND fecha_vencimiento >= HOY  (OBLIGACION_TAXI â‹ˆ TIPO_OBLIGACION))R2 = Ï€ placa, numero_movil (TAXI â‹ˆ (A âˆ’ B))
+SQL:
+SELECTt. placa, t. numero_movilFROM taxi tWHERENOTEXISTS (SELECT1FROM obligacion_taxi oJOIN tipo_obligacion tipo ON o.id_tipo_obligacion = tipo.id_tipo_obligacionWHERE o.id_taxi = t.id_taxiANDtipo. nombre='SOAT'ANDo. estado='Pagada'ANDo. Fecha_vencimiento>=CURRENT_DATE);
+explicaciÃ³n clara: la selecciÃ³n (sigma) se encarga de filtrar Ãºnicamente las cuotas que estÃ¡n en estado Pendiente y cuya fecha lÃ­mite de pago estÃ¡ dentro de los prÃ³ximos 30 dÃ­as. Luego, se realizan uniones entre las tablas TAXI, OBLIGACION_TAXI, TIPO_OBLIGACION y CUOTA_OBLIGACION para conectar el vehÃ­culo, el concepto administrativo y la cuota. Al final, la proyecciÃ³n (pi) se queda solo con los campos que realmente necesitamos para el reporte: placa, nÃºmero mÃ³vil, tipo de obligaciÃ³n, nÃºmero de cuota, fecha lÃ­mite y valor. En cuanto a su uso administrativo, esto permite crear un tablero que muestre los vencimientos prÃ³ximos, ayudando a priorizar los pagos de SOAT, impuestos, pÃ³lizas o revisiones antes de que se venza el plazo.
+Consulta 3. Conductores con licencia vencida y asignaciÃ³n activa
+Ãlgebra relacional:
+R3 = Ï€ documento, nombres, apellidos, fecha_vencimiento_licencia, placa  (Ïƒ fecha_vencimiento_licencia < HOY AND ASIGNACION_TAXI.estado='Activa'  (CONDUCTOR â‹ˆ ASIGNACION_TAXI â‹ˆ TAXI))
+SQL:
+SELECTc. documento, c. nombres, c. apellidos,c.fecha_vencimiento_licencia, t.placaFROM conductor cJOIN asignacion_taxi a ON c.id_conductor = a.id_conductorJOIN taxi t ON a.id_taxi = t.id_taxiWHERE c.fecha_vencimiento_licencia <CURRENT_DATEAND a.estado ='Activa';
+explicaciÃ³n detallada: el join conecta a CONDUCTOR con ASIGNACION_TAXI y TAXI para identificar quÃ© conductor estÃ¡ asignado a quÃ© vehÃ­culo. La selecciÃ³n aplica dos filtros al mismo tiempo: licencia vencida y asignaciÃ³n activa. La proyecciÃ³n se centra en mostrar solo los datos importantes para que se pueda actuar: documento, nombres, apellidos, fecha de vencimiento y placa. En cuanto a su uso administrativo, esto ayuda a suspender o corregir asignaciones activas que podrÃ­an tener problemas legales debido a licencias vencidas. 
+Consulta 4. Agenda de alertas usando uniÃ³n
+Ãlgebra relacional:
+A = Ï€ placa, 'Pago obligaciÃ³n' AS tipo_alerta, fecha_limite_pago AS fecha   (Ïƒ estado='Pendiente' AND fecha_limite_pago <= HOY + 15     (TAXI â‹ˆ OBLIGACION_TAXI â‹ˆ CUOTA_OBLIGACION))B = Ï€ placa, 'Mantenimiento' AS tipo_alerta, fecha_programada AS fecha    (Ïƒ estado='Programado' AND fecha_programada <= HOY + 15     (TAXI â‹ˆ MANTENIMIENTO))R4 = A âˆª B
+SQL:
+SELECT t.placa, 'Pago obligaciÃ³n'AS tipo_alerta, c.fecha_limite_pago AS fechaFROM cuota_obligacion cJOINobligacion_taxioONc.id_obligacion= o.id_obligacionJOIN taxi t ON o.id_taxi = t.id_taxiWHERE c.estado ='Pendiente'AND c.fecha_limite_pago <=CURRENT_DATE+INTERVAL'15 days'UNIONSELECT t.placa, 'Mantenimiento'AS tipo_alerta, m.fecha_programada AS fechaFROM mantenimiento mJOIN taxi t ON m.id_taxi = t.id_taxiWHERE m.estado ='Programado'AND m.fecha_programada <=CURRENT_DATE+INTERVAL'15 days'ORDERBY fecha;
+explicaciÃ³n clara: se crean dos conjuntos que tienen la misma estructura. El conjunto A incluye los pagos de obligaciones que deben cumplirse en los prÃ³ximos 15 dÃ­as, mientras que el conjunto B abarca los mantenimientos programados para el mismo perÃ­odo. Dado que ambos conjuntos proyectan informaciÃ³n como placa, tipo de alerta y fecha, se pueden combinar usando el operador de uniÃ³n para crear una Ãºnica agenda administrativa. En cuanto a su uso administrativo, esto permite consolidar en una sola vista tanto las alertas financieras como las tÃ©cnicas, evitando la necesidad de revisar por separado las cuotas y los mantenimientos.
+Consulta 5. Recaudo mensual por taxi
+Ãlgebra relacional:
+R5 = Î³ placa, numero_movil; SUM(valor_entregado) -> total_entregado     (Ïƒ fecha_recaudo BETWEEN fecha_inicio_mes AND fecha_fin_mes      (TAXI â‹ˆ ASIGNACION_TAXI â‹ˆ TURNO_OPERATIVO â‹ˆ RECAUDO_DIARIO))
+SQL:
+SELECT t.placa, t.numero_movil, SUM(r.valor_entregado) AS total_entregadoFROM recaudo_diario rJOIN turno_operativo tu ON r.id_turno = tu.id_turnoJOIN asignacion_taxi a ON tu.id_asignacion = a.id_asignacionJOIN taxi t ON a.id_taxi = t.id_taxiWHERE r.fecha_recaudo >=DATE'2026-05-01'AND r.fecha_recaudo <DATE'2026-06-01'GROUPBY t.placa, t.numero_movilORDERBY total_entregado DESC;
+ExplicaciÃ³n detallada:La selecciÃ³n limita los recaudos al rango del mes que se estÃ¡ analizando. Los joins conectan RECAUDO_DIARIO con TURNO_OPERATIVO, ASIGNACION_TAXI y TAXI para vincular cada ingreso con su respectivo vehÃ­culo. La agrupaciÃ³n gamma organiza los datos por placa y nÃºmero mÃ³vil, mientras que la funciÃ³n SUM se encarga de calcular el total entregado por cada taxi a lo largo del mes. En cuanto a su uso administrativo, esto es Ãºtil para comparar la productividad mensual de cada vehÃ­culo y para alimentar los reportes financieros de la flota.

@@ -1,0 +1,6 @@
+node_modules
+npm-debug.log
+db/taxis.db
+_docx_extract
+*.zip
+
